@@ -1,6 +1,6 @@
 # Publier Arborikit — commandes exactes
 
-Quatre bibliothèques, plusieurs registres. Le dépôt est
+Cinq bibliothèques, plusieurs registres. Le dépôt est
 `github.com/jojo8356/arborikit` et le groupe Maven prévu est `io.github.jojo8356`.
 La publication n'est pas encore effectuée : elle nécessite les comptes et
 configurations ci-dessous. Vérifier que ces noms sont disponibles et que le
@@ -9,8 +9,9 @@ namespace Maven est bien validé avant toute publication.
 Le workflow de release se déclenche uniquement sur un tag `vMAJOR.MINOR.PATCH`.
 Avant de créer le tag sur le commit à publier, synchroniser les versions dans
 `python/pyproject.toml`, `python/src/arborikit/__init__.py`, `java/pom.xml`,
-les deux `CMakeLists.txt`, `c/include/arborikit/version.h` (y compris les trois
-composants numériques), les deux recettes Conan et les deux `vcpkg.json`.
+`php/composer.json`, les deux `CMakeLists.txt`,
+`c/include/arborikit/version.h` (y compris les trois composants numériques),
+les deux recettes Conan et les deux `vcpkg.json`.
 Vérifier avec `python scripts/check_release_version.py v0.1.0`. Le workflow
 refuse les versions incohérentes, mais ne remplace pas les tests préalables.
 
@@ -176,23 +177,83 @@ mvn -B clean install                     # dispo dans ~/.m2 pour tes autres proj
 
 ---
 
-## 3. C et C++ → GitHub Releases + gestionnaires de paquets
+## 3. PHP → Packagist
+
+### 3.1 Le cas du monorepo
+
+Packagist n'accepte qu'un dépôt dont le `composer.json` est **à la racine**.
+Or ce dépôt est un monorepo (`php/`, `python/`, `java/`, `c/`, `cpp/`).
+La solution standard est un dépôt miroir ne contenant que `php/`. Créer
+d'abord un dépôt **vide** `jojo8356/arborikit-php` sur GitHub, puis, depuis
+une copie propre du dépôt au tag à publier :
+
+```bash
+git subtree split --prefix=php -b php-dist v0.1.0
+
+# pousser le contenu de php/ comme racine du dépôt miroir
+git push git@github.com:jojo8356/arborikit-php.git php-dist:refs/heads/main
+git push git@github.com:jojo8356/arborikit-php.git php-dist:refs/tags/v0.1.0
+```
+
+Le dépôt miroir a alors `composer.json`, `src/`, `tests/`, `README.md` et
+`LICENSE` à sa racine — exactement ce que Composer attend — plus un tag
+`v0.1.0` lisible par Packagist. Répéter l'opération à chaque version.
+
+### 3.2 Enregistrer le paquet (une seule fois)
+
+1. <https://packagist.org/packages/submit>
+2. URL : `https://github.com/jojo8356/arborikit-php`
+3. *Submit* : Packagist indexe les tags existants.
+
+Ensuite, chaque nouveau tag poussé sur le miroir est publié automatiquement :
+Packagist installe un webhook GitHub (sinon *Settings → Webhooks* du dépôt
+miroir, avec l'URL fournie par Packagist).
+
+### 3.3 Vérifier avant publication
+
+```bash
+cd php
+composer validate --no-check-publish
+composer dump-autoload --optimize
+php tests/test_arborikit.php
+```
+
+Consommation une fois publié :
+
+```bash
+composer require jojo8356/arborikit
+```
+
+En attendant le miroir, on peut consommer le dossier local :
+
+```bash
+composer config repositories.arborikit path ./arborikit/php
+composer require jojo8356/arborikit:@dev
+```
+
+> L'archive `arborikit-php-X.Y.Z.tar.gz` jointe à la Release GitHub contient
+> le paquet complet pour une installation hors Packagist.
+
+---
+
+## 4. C et C++ → GitHub Releases + gestionnaires de paquets
 
 Il n'existe pas de « npm du C ». La distribution passe par :
 
 1. une archive GitHub Release (fiable, universelle) ;
 2. des recettes pour les gestionnaires (Conan, vcpkg) — plus long, en PR.
 
-### 3.1 Archive GitHub Release (automatique)
+### 4.1 Archive GitHub Release (automatique)
 
 ```bash
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-Le job `native` de `release.yml` produit `arborikit-c-0.1.0.tar.gz` et
-`arborikit-cpp-0.1.0.tar.gz`, attachés à la Release.
+Le job `native` de `release.yml` produit `arborikit-c-0.1.0.tar.gz`,
+`arborikit-cpp-0.1.0.tar.gz` et `arborikit-php-0.1.0.tar.gz`, attachés à la
+Release.
 
-### 3.2 Installation « système » pour les utilisateurs Unix
+### 4.2 Installation « système » pour les utilisateurs Unix
 
 ```bash
 # C
@@ -224,7 +285,7 @@ target_link_libraries(mon_app PRIVATE arborikit::cpp)
 cc mon_app.c $(pkg-config --cflags --libs arborikit) -o mon_app
 ```
 
-### 3.3 Utilisation sans installation : `FetchContent` (C++)
+### 4.3 Utilisation sans installation : `FetchContent` (C++)
 
 ```cmake
 include(FetchContent)
@@ -236,7 +297,7 @@ FetchContent_MakeAvailable(arborikit)
 target_link_libraries(mon_app PRIVATE arborikit::cpp)
 ```
 
-### 3.4 Conan 2
+### 4.4 Conan 2
 
 Test local de la recette (dépôt local, pas besoin de ConanCenter) :
 
@@ -266,7 +327,7 @@ aux exigences de ConanCenter (téléchargement des sources par version et hash,
 <https://github.com/conan-io/conan-center-index>. Ne pas copier directement
 ces recettes locales en supposant qu'elles fonctionneront sans les sources.
 
-### 3.5 vcpkg
+### 4.5 vcpkg
 
 ```bash
 # 1. fork + clone microsoft/vcpkg
@@ -324,7 +385,7 @@ Puis PR sur <https://github.com/microsoft/vcpkg>.
 
 ---
 
-## 4. Récapitulatif des commandes par langage
+## 5. Récapitulatif des commandes par langage
 
 ```bash
 # ---------- PYTHON ----------
@@ -334,6 +395,11 @@ cd python && python -m build && python -m twine check dist/* \
 
 # ---------- JAVA ----------
 cd java && mvn -B clean verify && mvn -B -P release deploy
+
+# ---------- PHP ----------
+cd php && composer validate --no-check-publish \
+  && composer dump-autoload --optimize \
+  && php tests/test_arborikit.php
 
 # ---------- C ----------
 cd c && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
@@ -348,12 +414,13 @@ cd cpp && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 # ---------- TOUT EN UN COUP (après tag) ----------
 git tag v0.1.0 && git push origin v0.1.0
 # -> release.yml publie PyPI, envoie Java au Central Portal et crée les archives GitHub
+# -> Packagist publie le PHP via le webhook du dépôt miroir (section 3)
 # -> vérifier les jobs puis publier manuellement le bundle sur Central Portal
 ```
 
 ---
 
-## 5. Secrets GitHub à configurer
+## 6. Secrets GitHub à configurer
 
 | Secret | Où l'obtenir | Utilisé par |
 |---|---|---|
@@ -362,11 +429,12 @@ git tag v0.1.0 && git push origin v0.1.0
 | `MAVEN_GPG_PRIVATE_KEY` | `gpg --armor --export-secret-keys ABCDEF1234567890` | job `java` |
 | `MAVEN_GPG_PASSPHRASE` | la passphrase choisie à la création de la clé | job `java` |
 
-PyPI : **aucun secret** (trusted publishing OIDC, plus sûr).
+PyPI et Packagist : **aucun secret** (OIDC pour PyPI, webhook GitHub pour
+Packagist).
 
 ---
 
-## 6. À ne jamais faire
+## 7. À ne jamais faire
 
 - Publier un `-SNAPSHOT` sur Maven Central (rejeté).
 - Réutiliser une version PyPI déjà publiée.

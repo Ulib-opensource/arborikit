@@ -15,6 +15,7 @@ def main(tag):
         "python/pyproject.toml": r'^version = "([^"]+)"',
         "python/src/arborikit/__init__.py": r'^__version__ = "([^"]+)"',
         "java/pom.xml": r'<artifactId>arborikit</artifactId>\s*<version>([^<]+)</version>',
+        "php/composer.json": r'"version":\s*"([^"]+)"',
         "c/CMakeLists.txt": r'\bVERSION\s+(\d+\.\d+\.\d+)',
         "cpp/CMakeLists.txt": r'\bVERSION\s+(\d+\.\d+\.\d+)',
         "c/include/arborikit/version.h": r'#define ARBORIKIT_VERSION_STRING "([^"]+)"',

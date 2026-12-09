@@ -3,11 +3,13 @@ name: Release
 # Déclenchement : pousser un tag de la forme v0.1.0
 #   git tag v0.1.0 && git push origin v0.1.0
 #
-# Ce workflow publie les 4 artefacts :
+# Ce workflow publie les 5 artefacts :
 #   - Python : PyPI (trusted publishing, aucune clé API stockée)
 #   - Java   : Maven Central via Sonatype Central Portal
 #   - C      : tarball + header sur GitHub Releases
 #   - C++    : tarball + headers sur GitHub Releases
+#   - PHP    : archive Composer sur GitHub Releases (Packagist suit le tag
+#              via webhook, une fois le paquet enregistré)
 # puis crée une GitHub Release avec les archives natives.
 
 on:
@@ -110,6 +112,11 @@ jobs:
           cd cpp
           tar --exclude-vcs -czf "../arborikit-cpp-${{ needs.version.outputs.version }}.tar.gz" \
             CMakeLists.txt cmake include tests conanfile.py vcpkg.json LICENSE
+      - name: Archive PHP
+        run: |
+          cd php
+          tar --exclude-vcs -czf "../arborikit-php-${{ needs.version.outputs.version }}.tar.gz" \
+            composer.json src tests README.md LICENSE
       - uses: actions/upload-artifact@v4
         with:
           name: native-archives
@@ -132,8 +139,8 @@ jobs:
           files: |
             artifacts/native-archives/*.tar.gz
 
-  conan-hint:
-    name: Rappel publication Conan
+  publication-hint:
+    name: Rappels publication (Conan, vcpkg, Packagist)
     needs: [version, github-release]
     runs-on: ubuntu-latest
     steps:
@@ -142,11 +149,14 @@ jobs:
           echo "============================================================"
           echo "Publication automatique terminée."
           echo ""
-          echo "Restent deux étapes manuelles (pas d'API de publication) :"
+          echo "Restent quelques étapes manuelles (pas d'API de publication) :"
           echo "1. ConanCenter (C et C++) : PR sur https://github.com/conan-io/conan-center-index"
           echo "   avec les recettes c/conanfile.py et cpp/conanfile.py."
           echo "2. vcpkg : PR sur https://github.com/microsoft/vcpkg"
           echo "   avec les ports dérivés de c/vcpkg.json et cpp/vcpkg.json."
+          echo "3. Packagist (PHP) : Packagist exige un composer.json à la racine du"
+          echo "   dépôt suivi. Enregistrer le dépôt miroir issu du split de php/"
+          echo "   (voir PUBLISHING.md), puis le webhook GitHub publie chaque tag."
           echo ""
           echo "Vérifier les jobs PyPI et Java séparément. Sur Central Portal, valider la publication manuellement."
           echo "============================================================"

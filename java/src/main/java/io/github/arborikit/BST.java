@@ -194,6 +194,11 @@ public final class BST<T extends Comparable<? super T>> {
         return size < before;
     }
 
+    /** Alias de {@link #delete(Comparable)} — même nom que côté C++. */
+    public boolean erase(T key) {
+        return delete(key);
+    }
+
     private Node<T> deleteRec(Node<T> node, T key) {
         if (node == null) {
             return null;

@@ -215,6 +215,12 @@ public:
         return out;
     }
 
+    std::vector<T> postorder() const {
+        std::vector<T> out;
+        postorderImpl(root_, out);
+        return out;
+    }
+
     std::vector<T> levelorder() const {
         std::vector<const Node*> queue;
         if (!empty()) {
@@ -482,6 +488,15 @@ private:
         out.push_back(node->key);
         preorderImpl(node->left, out);
         preorderImpl(node->right, out);
+    }
+
+    void postorderImpl(const Node* node, std::vector<T>& out) const {
+        if (node == nil_) {
+            return;
+        }
+        postorderImpl(node->left, out);
+        postorderImpl(node->right, out);
+        out.push_back(node->key);
     }
 
     void collect(const Node* node, std::vector<const Node*>& out) const {

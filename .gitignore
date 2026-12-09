@@ -12,6 +12,11 @@ target/
 *.class
 *.jar
 
+# PHP
+vendor/
+composer.lock
+.phpunit.cache/
+
 # C / C++
 build/
 cmake-build-*/

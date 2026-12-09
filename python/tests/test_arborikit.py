@@ -173,6 +173,15 @@ def test_rb_str_shows_colors():
     assert "(N)" in s and "(R)" in s
 
 
+def test_rb_postorder_and_color_counts():
+    r = RBTree([50, 30, 70])
+    assert r.postorder() == [30, 70, 50]
+    counts = r.color_counts()
+    assert counts["red"] + counts["black"] == 3
+    assert r.count_color(Color.RED) == counts["red"]
+    assert r.count_color(Color.BLACK) == counts["black"]
+
+
 def test_rb_stress_vs_sorted_list():
     rnd = random.Random(7)
     r = RBTree()
