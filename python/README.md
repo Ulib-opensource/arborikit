@@ -32,7 +32,7 @@ print(r.inorder(), r.black_height)
 |---|---|
 | `GeneralTree` | `add`, `prune`, `find`, `preorder`, `postorder`, `levelorder`, `leaves`, `size`, `height` |
 | `BST` | `insert`, `delete`, `find`, `min`, `max`, `successor`, `predecessor`, `inorder`, `preorder`, `postorder`, `levelorder`, `height`, `is_degenerate`, `validate` |
-| `RBTree` | idem `BST` + `root`, `nodes`, `black_height`, `validate`, couleurs `Color.RED/BLACK` |
+| `RBTree` | idem `BST` + `root`, `nodes`, `black_height`, `color_counts`, `validate`, couleurs `Color.RED/BLACK` |
 
 ## Installation
 

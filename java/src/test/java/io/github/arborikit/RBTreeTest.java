@@ -87,6 +87,14 @@ class RBTreeTest {
     }
 
     @Test
+    void postorderEtComptageDesCouleurs() {
+        RBTree<Integer> tree = new RBTree<>(50, 30, 70);
+        assertEquals(Arrays.asList(30, 70, 50), tree.postorder());
+        List<Integer> counts = tree.colorCounts();
+        assertEquals(Integer.valueOf(3), counts.get(0) + counts.get(1));
+    }
+
+    @Test
     void stressContreTreeSet() {
         Random random = new Random(7);
         RBTree<Integer> tree = new RBTree<>();
@@ -117,6 +125,7 @@ class RBTreeTest {
         assertNull(tree.getRoot());
         assertEquals(-1, tree.height());
         assertFalse(tree.delete(1));
+        assertFalse(tree.erase(1), "erase est un alias de delete");
         assertThrows(IllegalStateException.class, tree::min);
     }
 }

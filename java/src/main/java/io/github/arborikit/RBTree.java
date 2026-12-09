@@ -296,6 +296,11 @@ public final class RBTree<T extends Comparable<? super T>> {
         return true;
     }
 
+    /** Alias de {@link #delete(Comparable)} — même nom que côté C++. */
+    public boolean erase(T key) {
+        return delete(key);
+    }
+
     private void transplant(Node u, Node v) {
         if (u.parent == null) {
             root = v;
@@ -434,6 +439,21 @@ public final class RBTree<T extends Comparable<? super T>> {
             }
         }
         return out;
+    }
+
+    public List<T> postorder() {
+        List<T> out = new ArrayList<>();
+        postorderRec(root, out);
+        return out;
+    }
+
+    private void postorderRec(Node node, List<T> out) {
+        if (node == nil) {
+            return;
+        }
+        postorderRec(node.left, out);
+        postorderRec(node.right, out);
+        out.add(node.key);
     }
 
     public List<T> levelorder() {

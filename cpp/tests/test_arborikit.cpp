@@ -108,6 +108,10 @@ static void testRBTree() {
     CHECK(rb.inorder() == (std::vector<int>{10, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80}));
     CHECK(rb.root() != nullptr);
     CHECK(arborikit::RBTree<int>::colorOf(rb.root()) == arborikit::Color::Black);
+
+    arborikit::RBTree<int> small{50, 30, 70};
+    CHECK(small.postorder() == (std::vector<int>{30, 70, 50}));
+    CHECK(small.countColor(arborikit::Color::Red) + small.countColor(arborikit::Color::Black) == 3);
     CHECK(rb.blackHeight() >= 2);
     rb.validate();
 

@@ -14,7 +14,7 @@ Invariants :
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, Iterator, List, Optional
+from typing import Any, Dict, Iterator, List, Optional
 
 
 class Color(Enum):
@@ -351,6 +351,20 @@ class RBTree:
                 stack.append(n.left)
         return out
 
+    def postorder(self) -> List[Any]:
+        out: List[Any] = []
+        nil = self._nil
+
+        def rec(n: RBNode) -> None:
+            if n is nil:
+                return
+            rec(n.left)
+            rec(n.right)
+            out.append(n.key)
+
+        rec(self._root)
+        return out
+
     def levelorder(self) -> List[Any]:
         out: List[Any] = []
         nil = self._nil
@@ -406,6 +420,17 @@ class RBTree:
         if n is self._nil:
             return 1
         return self._black_height(n.left) + (1 if n.color is Color.BLACK else 0)
+
+    def count_color(self, color: Color) -> int:
+        """Nombre de nœuds d'une couleur donnée."""
+        return sum(1 for n in self.nodes() if n.color is color)
+
+    def color_counts(self) -> Dict[str, int]:
+        """Répartition des couleurs, comme colorCounts() en Java."""
+        return {
+            "red": self.count_color(Color.RED),
+            "black": self.count_color(Color.BLACK),
+        }
 
     # -- vérification des invariants ------------------------------
     def validate(self) -> None:

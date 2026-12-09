@@ -55,6 +55,35 @@ jobs:
       - name: Tests + package
         run: mvn -B --no-transfer-progress verify
 
+  php:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.1", "8.2", "8.3", "8.4"]
+    defaults:
+      run:
+        working-directory: php
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer
+      - name: Lint
+        run: |
+          find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Tests
+        run: php tests/test_arborikit.php
+      - name: Métadonnées Composer
+        run: composer validate --no-check-publish
+      - name: Autoload PSR-4 (consommateur)
+        run: |
+          composer dump-autoload --optimize --no-interaction
+          php -r 'require "vendor/autoload.php"; $t = new Arborikit\RBTree([50, 30, 70]); $t->validate(); exit($t->inorder() === [30, 50, 70] ? 0 : 1);'
+
   c:
     name: C (${{ matrix.cc }})
     runs-on: ubuntu-latest

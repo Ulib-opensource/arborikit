@@ -1,0 +1,42 @@
+{
+    "name": "jojo8356/arborikit",
+    "description": "General trees, unbalanced BSTs and red-black trees for PHP. Zero dependencies.",
+    "type": "library",
+    "version": "0.1.0",
+    "license": "MIT",
+    "keywords": [
+        "tree",
+        "bst",
+        "red-black",
+        "arn",
+        "abt",
+        "arbre",
+        "data-structure",
+        "algorithm"
+    ],
+    "authors": [
+        {
+            "name": "Arborikit contributors"
+        }
+    ],
+    "homepage": "https://github.com/jojo8356/arborikit",
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Arborikit\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "php tests/test_arborikit.php",
+        "lint": "find src tests -name '*.php' -print0 | xargs -0 -n1 php -l"
+    },
+    "support": {
+        "issues": "https://github.com/jojo8356/arborikit/issues",
+        "source": "https://github.com/jojo8356/arborikit"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
